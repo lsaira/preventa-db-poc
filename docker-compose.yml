@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: preventa_postgres
+    environment:
+      POSTGRES_DB: preventa_db
+      POSTGRES_USER: preventa_user
+      POSTGRES_PASSWORD: preventa_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+      - ./postgres:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U preventa_user -d preventa_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:7
+    container_name: preventa_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongodb:/scripts:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hadoop:
+    image: apache/hadoop:3
+    container_name: preventa_hadoop
+    hostname: hadoop
+    command: ["bash", "-c", "hdfs namenode -format -force && hdfs --daemon start namenode && hdfs --daemon start datanode && mapred --daemon start historyserver && tail -f /dev/null"]
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      HADOOP_HOME: /opt/hadoop
+    volumes:
+      - hadoop_data:/tmp/hadoop-root
+      - ./hadoop/input:/preventa/input:ro
+      - ./hadoop/scripts:/scripts:ro
+      - ./hadoop/output:/preventa/local-output
+
+volumes:
+  postgres_data:
+  mongodb_data:
+  hadoop_data:
+

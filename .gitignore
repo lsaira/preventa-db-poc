@@ -1,0 +1,27 @@
+# Local environment
+.env
+*.local
+
+# Docker and runtime data
+postgres_data/
+mongodb_data/
+hadoop_data/
+docker-data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated local outputs
+hadoop/output/*
+!hadoop/output/.gitkeep
+
