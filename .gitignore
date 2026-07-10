@@ -1,6 +1,10 @@
 # Local environment
 .env
 *.local
+.docker/
+admin-test.txt
+docker-info-admin.txt
+*-admin.txt
 
 # Docker and runtime data
 postgres_data/
@@ -24,4 +28,3 @@ Thumbs.db
 # Generated local outputs
 hadoop/output/*
 !hadoop/output/.gitkeep
-

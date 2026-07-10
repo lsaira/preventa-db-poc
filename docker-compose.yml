@@ -36,14 +36,16 @@ services:
     image: apache/hadoop:3
     container_name: preventa_hadoop
     hostname: hadoop
-    command: ["bash", "-c", "hdfs namenode -format -force && hdfs --daemon start namenode && hdfs --daemon start datanode && mapred --daemon start historyserver && tail -f /dev/null"]
+    command: ["bash", "-c", "if [ ! -f /tmp/hadoop-hadoop/dfs/name/current/VERSION ]; then hdfs namenode -format -force; fi && hdfs --daemon start namenode && hdfs --daemon start datanode && mapred --daemon start historyserver && tail -f /dev/null"]
     ports:
       - "9870:9870"
       - "9000:9000"
     environment:
       HADOOP_HOME: /opt/hadoop
     volumes:
-      - hadoop_data:/tmp/hadoop-root
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
       - ./hadoop/input:/preventa/input:ro
       - ./hadoop/scripts:/scripts:ro
       - ./hadoop/output:/preventa/local-output
@@ -51,5 +53,3 @@ services:
 volumes:
   postgres_data:
   mongodb_data:
-  hadoop_data:
-
